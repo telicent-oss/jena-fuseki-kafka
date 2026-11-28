@@ -1,5 +1,16 @@
 # Kafka Connector for Apache Jena Fuseki
 
+## 3.4.5
+
+- `FusekiProjector` no longer runs out of memory on a small heap when it starts far behind on a topic of small events.
+  Every event of the open batch is held in its parsed form until the batch is committed, and when lag is high the
+  batch ends only at `fuseki.kafka.batch.size.bytes` (`50MiB` by default), which for small events is more than a small
+  heap can hold: the polling thread failed with nothing committed.  Now:
+    - The default for `fuseki.kafka.batch.size.bytes` is `50MiB` or 1/32nd of the maximum heap, whichever is smaller,
+      so it is unchanged for heaps of 1.6GB and above.  An explicitly configured value is used as given.
+    - Each event counts for at least 1KB towards that threshold, as a parsed event has a fixed memory cost however
+      few bytes it was read from.
+
 ## 3.4.4
 - Build improvements:
   - Better logging of backup/restore actions.

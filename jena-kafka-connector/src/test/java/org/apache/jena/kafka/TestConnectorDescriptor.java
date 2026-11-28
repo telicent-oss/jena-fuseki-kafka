@@ -133,7 +133,7 @@ class TestConnectorDescriptor {
 
         // When and Then
         Assertions.assertEquals(SysJenaKafka.DEFAULT_BATCH_SIZE, conn.getBatchSize());
-        Assertions.assertEquals(SysJenaKafka.DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD, conn.getBatchSizeBytes());
+        Assertions.assertEquals(SysJenaKafka.defaultHighLagBatchByteThreshold(), conn.getBatchSizeBytes());
         Assertions.assertEquals(SysJenaKafka.DEFAULT_MAX_TRANSACTION_DURATION, conn.getMaxTransactionDuration());
         Assertions.assertEquals(SysJenaKafka.DEFAULT_AVERAGE_BATCH_SIZE_LOW_VOLUME_THRESHOLD, conn.getLowVolumeBatchSizeThreshold());
         Assertions.assertEquals(SysJenaKafka.DEFAULT_BATCH_SIZE_TRACKING_WINDOW, conn.getBatchSizeTrackingWindow());
@@ -154,7 +154,7 @@ class TestConnectorDescriptor {
 
         // When and Then
         Assertions.assertEquals(SysJenaKafka.DEFAULT_BATCH_SIZE, conn.getBatchSize());
-        Assertions.assertEquals(SysJenaKafka.DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD, conn.getBatchSizeBytes());
+        Assertions.assertEquals(SysJenaKafka.defaultHighLagBatchByteThreshold(), conn.getBatchSizeBytes());
         Assertions.assertEquals(SysJenaKafka.DEFAULT_MAX_TRANSACTION_DURATION, conn.getMaxTransactionDuration());
         Assertions.assertEquals(SysJenaKafka.DEFAULT_AVERAGE_BATCH_SIZE_LOW_VOLUME_THRESHOLD, conn.getLowVolumeBatchSizeThreshold());
         Assertions.assertEquals(SysJenaKafka.DEFAULT_BATCH_SIZE_TRACKING_WINDOW, conn.getBatchSizeTrackingWindow());

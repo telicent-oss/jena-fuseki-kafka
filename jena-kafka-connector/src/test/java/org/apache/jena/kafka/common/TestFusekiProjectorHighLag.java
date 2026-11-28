@@ -230,6 +230,29 @@ class TestFusekiProjectorHighLag extends AbstractFusekiProjectorTests {
     }
 
     @Test
+    void givenHighLagSource_whenProjectingEventsBelowMinimumSize_thenEachCountsForTheMinimum_andCommitsTriggered() {
+        // Given
+        DatasetGraph dsg = mockDatasetGraph();
+        Event<Bytes, RdfPayload> event = createSmallEvent(1, 5);
+        Assertions.assertTrue(event.value().sizeInBytes() < SysJenaKafka.MIN_EVENT_BATCH_BYTES / 10);
+        EventSource<Bytes, RdfPayload> source = createHighVolumeSource(10_000_000, 1, () -> event);
+        Properties properties = new Properties();
+        properties.put(SysJenaKafka.FUSEKI_KAFKA_BATCH_SIZE_BYTES,
+                       Long.toString(100 * SysJenaKafka.MIN_EVENT_BATCH_BYTES));
+        FusekiProjector projector = buildProjector(createTestConnector(properties), source, dsg, 5_000);
+
+        // When
+        try (NullSink<Event<Bytes, RdfPayload>> sink = NullSink.of()) {
+            sendEvents(projector, source, sink, 1_000);
+        }
+
+        // Then
+        // By their bytes alone 1,000 of these events are under the threshold, so there would be no commit
+        Assertions.assertTrue(projector.isHighLagDetected());
+        verify(dsg, times(9)).commit();
+    }
+
+    @Test
     @Disabled("Characterization/debug-only test: injects 5ms processing delay across millions of events and is too slow for CI.")
     void givenHighLagSource_whenProjectingSmallEventsWithProcessingTime_thenHighLagDetected_andCommitsTriggeredByEventSize() {
         // Given

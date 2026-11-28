@@ -232,11 +232,12 @@ public class KConnectorDesc {
      *     <li>The custom Fuseki Kafka configuration property {@value SysJenaKafka#FUSEKI_KAFKA_BATCH_SIZE_BYTES}</li>
      *     <li>The Kafka configuration property {@value ConsumerConfig#FETCH_MAX_BYTES_CONFIG}</li>
      *     <li>The Kafka configuration property {@value ConsumerConfig#MAX_PARTITION_FETCH_BYTES_CONFIG}</li>
-     *     <li>The Fuseki Kafka default {@link SysJenaKafka#DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD}</li>
+     *     <li>The Fuseki Kafka default {@link SysJenaKafka#defaultHighLagBatchByteThreshold()}</li>
      * </ol>
      * <p>
      * Note that this configuration is only used when the {@link #getHighLagThreshold()} is exceeded.  Default is
-     * {@link SysJenaKafka#DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD} bytes.
+     * {@link SysJenaKafka#DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD} bytes, or less on a small heap, see
+     * {@link SysJenaKafka#defaultHighLagBatchByteThreshold()}.
      * </p>
      *
      * @return Batch size, in number of bytes, to use
@@ -246,7 +247,7 @@ public class KConnectorDesc {
                 SysJenaKafka.FUSEKI_KAFKA_BATCH_SIZE_BYTES,
                 ConsumerConfig.FETCH_MAX_BYTES_CONFIG,
                 ConsumerConfig.MAX_PARTITION_FETCH_BYTES_CONFIG
-        }, Long::parseLong, IS_POSITIVE_LONG, SysJenaKafka.DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD);
+        }, Long::parseLong, IS_POSITIVE_LONG, SysJenaKafka.defaultHighLagBatchByteThreshold());
     }
 
     /**

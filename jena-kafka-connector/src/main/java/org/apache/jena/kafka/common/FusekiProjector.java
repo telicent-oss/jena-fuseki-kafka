@@ -110,6 +110,12 @@ import static io.telicent.smart.cache.sources.TelicentHeaders.*;
  * events, leads to fewer transactions and thus improved overall performance.
  * </p>
  * <p>
+ * Every event of the open batch is held in memory in its parsed form until the batch is committed.  So that a batch
+ * fits in a small heap the default number of bytes is reduced when the heap is small, see
+ * {@link SysJenaKafka#defaultHighLagBatchByteThreshold()}, and each event counts for at least
+ * {@link SysJenaKafka#MIN_EVENT_BATCH_BYTES} towards it.
+ * </p>
+ * <p>
  * Once the lag reaches zero this mode is automatically disabled and the projector returns to normal batching
  * behaviour.
  * </p>
@@ -152,6 +158,11 @@ public class FusekiProjector implements StallAwareProjector<Event<Bytes, RdfPayl
     private long lastCommitTime = -1L;
     private final List<Event<?, ?>> eventsSinceLastCommit = new ArrayList<>();
     private long currentBatchSizeBytes = 0L;
+    /**
+     * What the open batch counts towards the batch byte threshold: its size in bytes, with each event counting for at
+     * least {@link SysJenaKafka#MIN_EVENT_BATCH_BYTES}.
+     */
+    private long currentBatchChargedBytes = 0L;
     private final String topicNames;
     private final Sink<Event<Bytes, RdfPayload>> dlq;
     @Getter
@@ -451,7 +462,11 @@ public class FusekiProjector implements StallAwareProjector<Event<Bytes, RdfPayl
         Duration elapsed = Duration.ofMillis(System.currentTimeMillis() - this.lastCommitTime);
 
         // Track current batch size as we go to avoid repeatedly recalculating it
-        this.currentBatchSizeBytes += event.value().sizeInBytes();
+        long eventSizeBytes = event.value().sizeInBytes();
+        this.currentBatchSizeBytes += eventSizeBytes;
+        // Every event of the batch is held parsed until the commit, and a parsed event has a fixed memory cost, so a
+        // very small event counts for more than its bytes
+        this.currentBatchChargedBytes += Math.max(eventSizeBytes, SysJenaKafka.MIN_EVENT_BATCH_BYTES);
 
         if (commitAfterExternalPatch(event) ||
                 commitWhenBatchingDisabled() ||
@@ -488,7 +503,7 @@ public class FusekiProjector implements StallAwareProjector<Event<Bytes, RdfPayl
     }
 
     private boolean commitWhenBatchSizeBytesExceeded() {
-        if (this.currentBatchSizeBytes <= this.batchSizeBytes) {
+        if (this.currentBatchChargedBytes <= this.batchSizeBytes) {
             return false;
         }
 
@@ -669,6 +684,7 @@ public class FusekiProjector implements StallAwareProjector<Event<Bytes, RdfPayl
         // Reset our state ready for next batch
         this.eventsSinceLastCommit.clear();
         this.currentBatchSizeBytes = 0L;
+        this.currentBatchChargedBytes = 0L;
     }
 
     /**

@@ -204,7 +204,8 @@ Fuseki Kafka batches the application of incoming events from the Kafka topic(s) 
 single transaction to reduce the transaction overheads.  This is especially important when using underlying storage like
 TDB2, which has copy-on-write semantics, where a transaction per event would quickly exhaust disk space.
 
-The default batch size is `5000` events or `52428800` bytes (`50MiB`).  The batch size in number of events may be
+The default batch size is `5000` events or `52428800` bytes (`50MiB`), or 1/32nd of the maximum heap if that is fewer
+bytes.  The batch size in number of events may be
 controlled by setting either the `fuseki.kafka.batch.size`, or `max.poll.records` Kafka configuration property, to the
 desired value via the `fk:config` property, e.g. in our earlier example this was set to `1000`.  Similarly the batch
 size in number of bytes may be controlled by setting the `fuseki.kafka.batch.size.bytes` Kafka configuration property
@@ -370,7 +371,7 @@ Connector behaves:
 | Property                                    | Default    | Notes |
 |---------------------------------------------|------------|-------|
 | `fuseki.kafka.batch.size`                   | `5000`     | Target minimum batch size of events to process as a transaction |
-| `fuseki.kafka.batch.size.bytes`             | `52428800` | Target maximum batch size in total bytes to process as a transaction (default is `50MiB`) |
+| `fuseki.kafka.batch.size.bytes`             | `52428800` | Target maximum batch size in total bytes to process as a transaction (default is `50MiB`, or 1/32nd of the maximum heap if that is smaller).  Each event counts for at least 1KB. |
 | `fuseki.kafka.max.transaction.duration`     | `PT5M`     | Maximum permitted transaction duration (default is `5 minutes`) |
 | `fuseki.kafka.batch.size.tracking`          | `25`       | Number of recent batch sizes to track to check average batch size for low volume |
 | `fuseki.kafka.low.volume.threshold`         | `10`       | If average batch size over tracking window is at/below this threshold enables low volume batching mode.  Set to `0` to disable low volume batching mode. |

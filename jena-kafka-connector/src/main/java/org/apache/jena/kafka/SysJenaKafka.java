@@ -79,6 +79,45 @@ public class SysJenaKafka {
      */
     public static final long DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD = 50L * 1024 * 1024;
     /**
+     * The largest share of the JVM's maximum heap that the default batch byte threshold may be, expressed as a
+     * divisor i.e. the default is never more than 1/32nd of the maximum heap.
+     * <p>
+     * The {@link org.apache.jena.kafka.common.FusekiProjector} holds every event of the open batch in its parsed form
+     * until the batch is committed, and a parsed event occupies several times the memory of its bytes.  On a small heap
+     * a batch of {@link #DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD} bytes of small events does not fit in memory.
+     * </p>
+     */
+    public static final long HIGH_LAG_BATCH_BYTE_HEAP_DIVISOR = 32;
+    /**
+     * The least a single event counts towards the batch byte threshold (1KB)
+     * <p>
+     * A parsed event has a fixed memory cost however few bytes it was read from, so for very small events the size in
+     * bytes alone understates the memory a batch holds.
+     * </p>
+     */
+    public static final long MIN_EVENT_BATCH_BYTES = 1024;
+
+    /**
+     * Gets the default batch byte threshold for this JVM, this is {@link #DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD}
+     * unless that is more than the maximum heap divided by {@link #HIGH_LAG_BATCH_BYTE_HEAP_DIVISOR}
+     *
+     * @return Default batch byte threshold
+     */
+    public static long defaultHighLagBatchByteThreshold() {
+        return defaultHighLagBatchByteThreshold(Runtime.getRuntime().maxMemory());
+    }
+
+    /**
+     * Gets the default batch byte threshold for a given maximum heap size
+     *
+     * @param maxHeapBytes Maximum heap size in bytes
+     * @return Default batch byte threshold
+     */
+    static long defaultHighLagBatchByteThreshold(long maxHeapBytes) {
+        return Math.clamp(maxHeapBytes / HIGH_LAG_BATCH_BYTE_HEAP_DIVISOR, MIN_EVENT_BATCH_BYTES,
+                          DEFAULT_HIGH_LAG_BATCH_BYTE_THRESHOLD);
+    }
+    /**
      * Custom Fuseki Kafka configuration property used for {@link KConnectorDesc#getBatchSize()}
      */
     public static final String FUSEKI_KAFKA_BATCH_SIZE = "fuseki.kafka.batch.size";
