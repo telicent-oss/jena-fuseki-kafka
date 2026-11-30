@@ -231,6 +231,11 @@ either, is being enabled and adjust your configuration if needed.  2.1.0 include
 Configuration](#custom-fuseki-kafka-configuration) properties to provide full control over all the batching parameters
 if the default thresholds and batch sizes do not match your workload.
 
+> **NB** Batching behaviour and performance is affected by the interaction between the size of events and the size
+> of the JVM heap.  Defaults for the various thresholds are set based on our experience running this component in
+> production on our workloads and **MAY NOT** suit all deployments.  Please read and understand the various behaviours,
+> and configuration for tuning these carefully, and adjust for your workload and deployment environment.
+
 #### Low Volume Batching Mode
 
 Low Volume batching mode engages when average batch size over the most recent batches falls at/below the threshold
