@@ -90,12 +90,12 @@
         <plugin.shade>3.6.2</plugin.shade>
         <plugin.site>3.22.0</plugin.site>
         <plugin.source>3.4.0</plugin.source>
-        <plugin.surefire>3.6.1</plugin.surefire>
+        <plugin.surefire>3.7.0</plugin.surefire>
         <plugin.sonar>5.9.0.7382</plugin.sonar>
 
         <!-- Internal dependencies -->
         <dependency.jena>6.3.0</dependency.jena>
-        <dependency.smart-caches>1.12.1</dependency.smart-caches>
+        <dependency.smart-caches>1.12.2</dependency.smart-caches>
 
         <!-- External dependencies -->
         <dependency.commons-beanutils>1.11.0</dependency.commons-beanutils>
